@@ -1,0 +1,29 @@
+PASS npy header is padded to 64 bytes like NumPy's
+PASS a 192-number embedding passes the check
+PASS a wrong-shape embedding is refused
+PASS 22.05 kHz stereo WAV becomes 44.1 kHz mono (88200 samples)
+PASS WAV level kept (0.2441101)
+PASS a non-WAV file is refused
+PASS all three model files downloaded
+PASS resumed backbone is byte-identical
+PASS real spk-encoder-cli read the clip (gguf_init_from_reader: this GGUF file is version 50462976 but this software only supports up to version 3)
+PASS voice saved as xavier-voice.npy
+PASS a 1 s clip is refused
+PASS engine counts as installed
+  (first reply incl. engine start: 586 ms)
+PASS Zonos3 spoke
+PASS played at 44.1 kHz
+PASS every sample arrived though floats were split across chunks (44100)
+PASS audio is loud and not clipped (peak 22114)
+PASS lip-sync levels came through (1.0)
+PASS request carries Xavier's voice
+PASS request has the fixed seed and language
+PASS stop() ends speaking
+W/XavierVoice: on-phone voice failed On-phone voice error 400: {"detail": "fail"}
+PASS falls back to Alibaba when the on-phone voice errors
+W/XavierVoice: on-phone voice failed On-phone voice error 400: {"detail": "fail"}
+PASS after two failures the on-phone voice is skipped
+PASS restart() brings the on-phone voice back
+PASS engine stopped
+PASS engine port closed
+ALL PASSED
