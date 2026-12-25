@@ -25,11 +25,12 @@ object Zonos3Clone {
     const val RATE = 44100
     const val MAX_SECONDS = 60
 
-    /** From a WAV file (16-bit or float, any rate, mono or stereo). Returns the saved voice file. */
-    fun fromWav(context: Context, wav: File): File = fromSamples(context, readWav(wav.readBytes()))
+    /** From a WAV file (16-bit or float, any rate, mono or stereo). Returns the saved voice file.
+     *  [id] is the voice picker's name for it; "" is Xavier's own voice. */
+    fun fromWav(context: Context, wav: File, id: String = ""): File = fromSamples(context, readWav(wav.readBytes()), id)
 
     /** From samples already at 44.1 kHz mono in -1..1, for example straight from AudioRecord. */
-    fun fromSamples(context: Context, mono44k: FloatArray): File {
+    fun fromSamples(context: Context, mono44k: FloatArray, id: String = ""): File {
         if (mono44k.size < RATE * 5) throw Zonos3Exception("The clip is too short. Record at least 5 seconds.")
         val clip = if (mono44k.size > RATE * MAX_SECONDS) mono44k.copyOf(RATE * MAX_SECONDS) else mono44k
         val bin = File(context.applicationInfo.nativeLibraryDir, "libzonos3spk.so")
@@ -47,7 +48,7 @@ object Zonos3Clone {
         ref.delete()
         if (p.exitValue() != 0 || !out.isFile) throw Zonos3Exception("Cloning failed.\n${log.takeLast(800)}")
         checkEmbedding(out.readBytes())
-        val dest = Zonos3Files.file(context, Zonos3Files.VOICE)
+        val dest = Zonos3Files.file(context, Zonos3Files.voiceName(id))
         out.copyTo(dest, overwrite = true); out.delete()
         return dest
     }

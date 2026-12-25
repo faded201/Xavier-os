@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice picker</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:0 auto;padding:1rem}
+</style>
+</head>
+<body>
+<!-- Open through a web server from the voices folder: python3 -m http.server, then /web/demo.html -->
+<voice-picker src="../voices.json" storage-key="demo-voice" heading="Choose a voice"></voice-picker>
+<script type="module" src="voice-picker.js"></script>
+</body>
+</html>
