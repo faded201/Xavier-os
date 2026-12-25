@@ -35,7 +35,14 @@ object Zonos3Files {
 
     fun hasRequired(context: Context) = REQUIRED.all { isGguf(file(context, it)) }
     fun hasSpeakerEncoder(context: Context) = isGguf(file(context, SPEAKER_ENCODER))
-    fun voice(context: Context): File? = file(context, VOICE).takeIf { it.isFile && it.length() > 128 }
+    /** The saved voice for [id] from the voice picker; "" is Xavier's own. Null when it hasn't been made yet. */
+    fun voice(context: Context, id: String = ""): File? =
+        file(context, voiceName(id)).takeIf { it.isFile && it.length() > 128 }
+
+    fun voiceName(id: String): String {
+        require(id.isEmpty() || Regex("[A-Za-z0-9_-]{1,32}").matches(id)) { "bad voice id" }
+        return if (id.isEmpty()) VOICE else "voice-$id.npy"
+    }
 
     /** True when [f] exists and starts with the GGUF magic bytes. */
     fun isGguf(f: File): Boolean {

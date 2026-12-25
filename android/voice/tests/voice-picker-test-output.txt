@@ -1,0 +1,23 @@
+PASS the app lists p225, p227 and p228
+PASS one credit covers the three
+PASS Xavier's own voice is the choice until someone picks
+PASS the picker shows Xavier's own voice and the three others
+PASS the current choice is ticked
+PASS credits are on the screen
+PASS picking p227 saves it
+PASS each voice has a sample button
+PASS the p225 sample plays
+PASS another sample stops the first
+PASS the button resets when a sample ends
+PASS closing the picker stops the sample
+PASS p227 is still ticked when it opens again
+PASS the server settings carry the picked voice
+PASS p228 is sent by name, and Xavier's own voice sends none
+PASS no cloning file and no server: Xavier's own on-phone voice still speaks
+PASS with it, p228 is copied and speaks
+PASS the copy is made only once
+PASS changing to p225 changes the next reply
+PASS going back to Xavier's own voice works, and it wasn't overwritten
+PASS a voice that was removed doesn't leave Xavier silent
+PASS a voice name can't point outside the folder
+ALL PASSED

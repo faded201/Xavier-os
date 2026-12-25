@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import com.xavieros.companion.voices.VoiceChoice
 import org.json.JSONObject
 import java.io.InputStream
 import java.net.HttpURLConnection
@@ -25,6 +26,8 @@ data class CosyVoiceConfig(
     val apiKey: String,
     /** 1.0 is normal. Other speeds arrive a sentence at a time instead of in small pieces. */
     val speed: Double = 1.0,
+    /** The voice to speak in, by the server's name for it (p225, for example). "" is the server's own default. */
+    val voice: String = "",
 ) {
     val isReady: Boolean
         get() = baseUrl.startsWith("https://") && apiKey.length >= 16
@@ -38,6 +41,7 @@ data class CosyVoiceConfig(
                 baseUrl = (p.getString("base_url", "") ?: "").trimEnd('/'),
                 apiKey = p.getString("api_key", "") ?: "",
                 speed = (p.getString("speed", "1.0") ?: "1.0").toDoubleOrNull() ?: 1.0,
+                voice = VoiceChoice.get(context),
             )
         }
 
@@ -84,8 +88,7 @@ class CosyVoiceVoice(private val cfg: CosyVoiceConfig) {
         }
         conn = c
         try {
-            val body = JSONObject().put("text", text).put("format", "pcm").put("stream", true).put("speed", cfg.speed)
-            c.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            c.outputStream.use { it.write(requestJson(text).toByteArray(Charsets.UTF_8)) }
             when (c.responseCode) {
                 200 -> Unit
                 401 -> throw CosyVoiceException("The voice server rejected the key (401).")
@@ -100,6 +103,10 @@ class CosyVoiceVoice(private val cfg: CosyVoiceConfig) {
             onLevel?.invoke(0f)
         }
     }
+
+    internal fun requestJson(text: String): String =
+        JSONObject().put("text", text).put("format", "pcm").put("stream", true).put("speed", cfg.speed)
+            .apply { if (cfg.voice.isNotEmpty()) put("voice", cfg.voice) }.toString()
 
     private fun play(input: InputStream, rate: Int, onLevel: ((Float) -> Unit)?) {
         val master = VoiceMaster(rate)

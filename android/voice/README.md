@@ -44,6 +44,7 @@ Android only lets an app run programs it ships as native libraries, so the engin
 - `zonos/Zonos3Voice.kt`: speaks, same shape as `QwenVoice` and `CosyVoiceVoice` (`speak`, `stop`).
 - `zonos/Zonos3Clone.kt`: makes Xavier's voice from a WAV clip or recorded samples.
 - `zonos/XavierVoice.kt`: the one voice Xavier calls, with the fallbacks.
+- `voices/VoicePack.kt`, `voices/VoicePicker.kt`: the voices people can choose, and the list they choose from.
 - `tests/`: the checks that were run (a stand-in engine and stand-in Android classes; the paths in them point
   to the computer they ran on).
 
@@ -96,6 +97,23 @@ Android only lets an app run programs it ships as native libraries, so the engin
 
    The first reply waits while the engine loads the model. To hide that, call `voice.engine.start()` when the
    service starts.
+
+## Letting people pick a voice
+
+`voices/VoicePicker.kt` is a ready-made list for the settings screen: Xavier's own voice, p225, p227 and p228, each with
+a sample to play, and the credits their licence asks for. The choice is saved, and the next reply uses it.
+
+1. Copy `voices/` here into `app/src/main/java/com/xavieros/companion/voices/`.
+2. Copy `voices.json` and the `.wav` files from the repo's top-level `voices/` into `app/src/main/assets/voices/`.
+3. Open it from a button: `VoicePicker(this).show { voice.stop() }`
+
+It works with both engines. CosyVoice is asked for the voice by name. ZONOS3 makes its own copy of a picked voice from
+the clip the first time, which takes several seconds and needs `spk-encoder.gguf`, so keep that file. Without it, the
+CosyVoice server speaks in the picked voice, and Xavier's own on-phone voice steps in only if the server can't.
+Alibaba's voice doesn't change with the picker.
+
+`tests/run-voice-picker-test.sh` checks all of this on a computer with stand-in Android classes and a stand-in engine.
+It hasn't run on a phone.
 
 ## Tested here, and not
 
