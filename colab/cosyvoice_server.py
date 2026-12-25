@@ -1,7 +1,7 @@
 """Xavier voice server - CosyVoice 3 (Fun-CosyVoice3-0.5B) over HTTP, streaming raw PCM to the phone.
 
   POST /tts      {"text", "voice", "instruct", "speed", "pitch", "format"}  ->  audio/L16 mono stream, header X-Sample-Rate
-                 with "format": "wav" (or header Accept: audio/wav) -> one complete WAV file
+                 with "format": "wav" (or ?format=wav, or header Accept: audio/wav) -> one WAV file
                  header X-Voice on the answer names the voice that spoke
   GET  /health   -> {"ok", "model", "sample_rate", "voices"}
   GET  /voices   -> every voice with its name, description and credit, for a voice picker
@@ -170,8 +170,8 @@ def sample(name: str, authorization: str = Header(default=None), x_api_key: str 
 
 
 @app.post("/tts")
-def tts(req: TTS, authorization: str = Header(default=None), x_api_key: str = Header(default=None),
-        accept: str = Header(default="")):
+def tts(req: TTS, format: str = "", authorization: str = Header(default=None),
+        x_api_key: str = Header(default=None), accept: str = Header(default="")):
     auth(authorization, x_api_key)
     text = req.text.strip()
     if not text:
@@ -183,7 +183,7 @@ def tts(req: TTS, authorization: str = Header(default=None), x_api_key: str = He
     name = req.voice if req.voice in vs else default_voice(vs)
     speed = float(min(max(req.speed, 0.7), 1.3))
     pitch = float(min(max(req.pitch, -6.0), 6.0))
-    whole = req.format == "wav" or accept.split(";")[0].strip() == "audio/wav"
+    whole = "wav" in (req.format, format) or accept.split(";")[0].strip() == "audio/wav"
     stream = abs(pitch) < 0.25 and not whole
 
     def gen():

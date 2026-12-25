@@ -116,8 +116,9 @@ def test_a_voice_you_already_made_stays_the_default(server):
     assert "deep" in [v["id"] for v in server.client.get("/voices", headers=KEY).json()["voices"]]
 
 
-def test_wav_format_two_ways(server):
-    for kw in (dict(json={"text": "Hi", "voice": "p225", "format": "wav"}, headers=KEY),
+def test_wav_format_three_ways(server):
+    for kw in (dict(params={"format": "wav"}, json={"text": "Hi", "voice": "p225"}, headers=KEY),
+               dict(json={"text": "Hi", "voice": "p225", "format": "wav"}, headers=KEY),
                dict(json={"text": "Hi", "voice": "p225"}, headers={**KEY, "Accept": "audio/wav"})):
         r = server.client.post("/tts", **kw)
         assert r.headers["content-type"] == "audio/wav"
