@@ -39,6 +39,7 @@ class Model:
 
     def __init__(self):
         self.calls = []
+        self.studied = []
 
     def _say(self, kind, text, prompt, wav, stream, speed):
         self.calls.append(dict(kind=kind, text=text, prompt=prompt, wav=Path(wav).name, stream=stream, speed=speed))
@@ -47,7 +48,12 @@ class Model:
         yield {"tts_speech": tone[:, :2400]}
         yield {"tts_speech": tone[:, 2400:]}
 
-    def inference_zero_shot(self, text, prompt, wav, stream=False, speed=1.0):
+    def add_zero_shot_spk(self, prompt, wav, spk_id):
+        self.studied.append((prompt, Path(wav).name, spk_id))
+        return True
+
+    def inference_zero_shot(self, text, prompt, wav, zero_shot_spk_id="", stream=False, speed=1.0):
+        assert (prompt, Path(wav).name, zero_shot_spk_id) in self.studied
         return self._say("zero_shot", text, prompt, wav, stream, speed)
 
     def inference_instruct2(self, text, prompt, wav, stream=False, speed=1.0):
@@ -101,6 +107,15 @@ def test_the_chosen_voice_speaks_with_its_own_words(server, voice):
     call = server.model.calls[-1]
     assert call["wav"] == f"{voice}.wav" and call["prompt"] == "You are a helpful assistant.<|endofprompt|>" + words
     assert call["stream"] is True
+
+
+def test_a_clip_is_studied_once_until_it_changes(server):
+    say = lambda: server.client.post("/tts", json={"text": "Hi", "voice": "deep"}, headers=KEY).status_code
+    shutil.copy(PACK / "p228.wav", server.dir / "deep.wav")
+    (server.dir / "deep.txt").write_text("My own words.")
+    assert (say(), say()) == (200, 200) and len(server.model.studied) == 1
+    (server.dir / "deep.txt").write_text("Other words.")
+    assert say() == 200 and len(server.model.studied) == 2
 
 
 def test_unknown_or_missing_voice_gets_the_default(server):

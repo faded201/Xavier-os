@@ -47,6 +47,7 @@ use_cuda = torch.cuda.is_available()
 model = AutoModel(model_dir=MODEL_DIR, load_trt=False, fp16=use_cuda)
 SR = model.sample_rate
 lock = threading.Lock()
+remembered = {}  # clip -> the name the model keeps it under
 
 app = FastAPI(title="Xavier CosyVoice 3")
 
@@ -127,7 +128,15 @@ def speak(text: str, clip: tuple, instruct: str = "", speed: float = 1.0, stream
     wav, transcript = clip
     if instruct.strip():
         return model.inference_instruct2(text, f"{SYS} {instruct.strip()}{END}", wav, stream=stream, speed=speed)
-    return model.inference_zero_shot(text, f"{SYS}{END}{transcript}", wav, stream=stream, speed=speed)
+    prompt = f"{SYS}{END}{transcript}"
+    if not hasattr(model, "add_zero_shot_spk"):
+        return model.inference_zero_shot(text, prompt, wav, stream=stream, speed=speed)
+    # Studying a clip takes a moment, so the model does it once and keeps the result until the clip or its words change.
+    seen = (Path(wav).stat().st_mtime_ns, transcript)
+    if remembered.get(wav) != seen:
+        model.add_zero_shot_spk(prompt, wav, wav)
+        remembered[wav] = seen
+    return model.inference_zero_shot(text, prompt, wav, zero_shot_spk_id=wav, stream=stream, speed=speed)
 
 
 @app.get("/health")
